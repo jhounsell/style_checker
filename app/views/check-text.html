@@ -1,13 +1,14 @@
-{% extends "layouts/feedback.html" %}
+{% extends "vendor/home-office-kit-layout.html" %}
 
 {% set pageName="Check your text" %}
 
 {% block content %}
+
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
 
 
-    <form action="/check-text-router" method="post" novalidate>
+  <form action="/check-text-router" method="post" novalidate>
 
       <fieldset class="govuk-fieldset" role="group" aria-describedby="question-hint">
         <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
@@ -33,6 +34,7 @@
   <div id="results" class="govuk-body"></div>
 
  
+</div>
 </div>
 
 {% endblock %}

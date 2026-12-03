@@ -1,0 +1,14 @@
+{% extends "vendor/home-office-kit-layout.html" %}
+{% block beforeContent %}
+  {{ super() }}
+  <a href="check-text.html#user-text" class="govuk-back-link">Back to your text</a>
+{% endblock %}
+{% block content %}
+<h1>Test</h1>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <textarea class="govuk-textarea" rows="20"></textarea>
+  </div>
+</div>
+{% endblock %}

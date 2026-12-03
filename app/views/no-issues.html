@@ -1,11 +1,8 @@
-{% extends "layouts/feedback.html" %}
+{% extends "vendor/home-office-kit-layout.html" %}
 
 {% set pageName="No issues found" %}
 
 {% block content %}
-
-<div class="govuk-grid-row">
-  <div class="govuk-grid-column-two-thirds">
 
     <h1 class="govuk-heading-l" id="header">No style issues found</h1>
 
@@ -17,8 +14,5 @@
       {% include "includes/readability-issues.njk" %}
       {% include "includes/readability-score.njk" %}
     </div>
-
- 
-</div>
 
 {% endblock %}

@@ -12,3 +12,13 @@ https://prototype-kit.service.gov.uk/docs/how-to-use-layouts
   <script src="/public/javascripts/application.js"></script>
 {% endblock %}
 
+{% block beforeContent %}
+<!-- START HODS BEFORE CONTENT -->
+  {{ govukPhaseBanner ({
+    tag: {
+      text: "Beta"
+    },
+    text: "This service is in testing. Help us improve it and send feedback to jake.hounsell@digital.homeoffice.gov.uk."
+  })}}
+<!-- END HODS BEFORE CONTENT -->
+{% endblock %}
