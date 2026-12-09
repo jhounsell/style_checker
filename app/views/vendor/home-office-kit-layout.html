@@ -99,6 +99,16 @@
 {% set mainClasses = mainClasses | default("govuk-main-wrapper--auto-spacing") %}
 {% block main %}
   <div class="hods-page__body">
+   <div class="govuk-phase-banner govuk-width-container">
+  <p class="govuk-phase-banner__content">
+    <strong class="govuk-tag govuk-phase-banner__content__tag">
+      Beta
+    </strong>
+    <span class="govuk-phase-banner__text">
+      This service is in testing. Help us improve it and send feedback to <a class="govuk-link" href="mailto:jake.hounsell@digital.homeoffice.gov.uk">jake.hounsell@digital.homeoffice.gov.uk</a>.
+    </span>
+  </p>
+</div>
     <div class="hods-page__container {{ containerClasses }}">
       <main class="govuk-main-wrapper {{ mainClasses }}" id="main-content" role="main"{% if mainLang %} lang="{{ mainLang }}"{% endif %}>
         {% block content %}
