@@ -488,7 +488,8 @@ if (unexplained.length > 0 ) {
     terminologyFindings.forEach(finding => {
       styleIssueCount++;
       HoStyleGuideResults += `<h2 class="govuk-heading-s">${finding.title}</h2>`;
-      HoStyleGuideResults += `<div class="govuk-inset-text">${finding.message}</div>`
+      HoStyleGuideResults += `<p class="govuk-body">${finding.message || finding.guidance }</p>`;
+      HoStyleGuideResults += `<div class="govuk-inset-text"> ${finding.sentence || ''}</div>`;
       HoStyleGuideResults += `<hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">`
     })
     

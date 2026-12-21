@@ -19,7 +19,7 @@ function getSentenceContainingMatch(text, position) {
         end++;
     }
     return {
-        sentence: text.slice(start, end).trim(),
+        sentence: text.slice(start, end),
         sentenceStart: start,
         sentenceEnd: end
     };
@@ -29,57 +29,86 @@ function highlightMatch(sentence, matchText, relativePosition) {
     return (sentence.slice(0, relativePosition) + `<strong>${matchText}</strong>` + sentence.slice(relativePosition + matchText.length));
 }
 
-function checkTerminology(concatenatedText) {
+//evaluate pattern engine
+function evaluatePattern(rule, text) {
     const findings = [];
-    //GOVUK Assist rules
-    const antisocialRule = govukRules.find(rule => rule.title === 'COVID-19');
-    //Patterns engine
-    const patterns = antisocialRule?.check?.patterns || [];
-    for (const pattern of patterns ) {
-            const regex = new RegExp (pattern, 'gi')
-            const matches = [...concatenatedText.matchAll(regex)];
+    const patterns = rule.check?.patterns || [];
+    for (const pattern of patterns) {
+        const flags = rule.check?.case_sensitive ? 'g' : 'gi';
+        const regex = new RegExp(pattern, flags);
+        const matches = [...text.matchAll(regex)];
         for (const match of matches) {
             const foundText = match[0];
             const position = match.index;
-            const containingSentence = getSentenceContainingMatch(concatenatedText, position);
-            const relativePosition = position-containingSentence.sentenceStart;
-            const highlightedSentence = highlightMatch(containingSentence.sentence, foundText, relativePosition)
+            const containingSentence = getSentenceContainingMatch(text, position);
+            const relativePosition = position - containingSentence.sentenceStart;
+            const highlightedSentence = highlightMatch(containingSentence.sentence, foundText, relativePosition);
             findings.push({
                 source: 'govuk',
-                ruleId: antisocialRule.id,
-                title: antisocialRule.title,
-                guidance: antisocialRule.guidance,
+                ruleId: rule.id,
+                title: rule.title,
+                guidance: rule.guidance,
                 sentence: highlightedSentence
             });
-        };
-    };
+        }
+    }
+    return findings
+}
 
-  //Correct_forms engine
-    const covid19Rule = govukRules.find(rule => rule.title === 'COVID-19');
-    correctForms = covid19Rule?.check?.correct_forms || [];
+//evaluate correct forms engine
+function evaluateCorrectForms(rule, text) {
+    const findings = [];
+    const correctForms = rule.check?.correct_forms || [];
     for (const form of correctForms) {
         const regex = new RegExp(
             form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'
         );
-        const matches = [...concatenatedText.matchAll(regex)]
+        const matches = [...text.matchAll(regex)]
         for (const match of matches) {
             const foundText = match[0];
-
-            if (foundText !== form) {
+            if (foundText!== form) {
                 const position = match.index;
-                const containingSentence = getSentenceContainingMatch(concatenatedText, position);
-                const relativePosition = position-containingSentence.sentenceStart;
+                const containingSentence = getSentenceContainingMatch(text, position);
+                const relativePosition = position - containingSentence.sentenceStart;
                 const highlightedSentence = highlightMatch(containingSentence.sentence, foundText, relativePosition);
-                findings.push({
-                    source: "gov.uk",
-                    ruleId: covid19Rule.id,
-                    title: covid19Rule.title,
-                    guidance: covid19Rule.guidance,
+                findings.push ({
+                    source: 'govuk',
+                    ruleId: rule.id,
+                    title: rule.title,
+                    guidance: rule.guidance,
                     sentence: highlightedSentence
                 });
             }
-        };
-    };
+        }
+    }
+    return findings;
+}
+
+function checkTerminology(concatenatedText) {
+    const findings = [];
+    //GOVUK Assist rules
+    const patternRules = govukRules.filter(
+        rule =>
+            rule.check?.llm === 'none' &&
+            rule.check?.patterns?.length > 0 
+    );
+    console.log('Total imported rules:', govukRules.length)
+    console.log('Filtered rules:', patternRules.length)
+    for (const rule of patternRules) {
+        const patternFindings = evaluatePattern(rule, concatenatedText);
+        findings.push(...patternFindings);
+
+    }
+    const correctFormRules = govukRules.filter(
+        rule =>
+            rule.check?.llm === 'none' &&
+            rule.check?.correct_forms?.length > 0 
+    );
+    console.log('Filtered correct form rules:', correctFormRules.length);
+    for (const rule of correctFormRules) {
+        const correctFormFindings = evaluateCorrectForms(rule, concatenatedText);
+        findings.push(...correctFormFindings);
+    }
 
   //Print findings
     console.log(findings)
