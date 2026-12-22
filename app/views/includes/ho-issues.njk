@@ -1,0 +1,19 @@
+{% for issue in data.results.hoStyleIssues %}
+    <h3 class="govuk-heading-s">
+        {{issue.title}}
+    </h3>
+    <p class="govuk-body">
+        {{issue.guidance | safe }}
+    </p>
+    <p class="govuk-body">
+        Matches found: {{issue.matchCount}}
+    </p>
+    {% for match in issue.matches %}
+        <div class="govuk-inset-text">
+            {{match.beforeMatch}}<strong>{{ match.matchedText }}</strong>{{ match.afterMatch }}
+        </div>
+
+    {% endfor %}
+    <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+
+{% endfor %}

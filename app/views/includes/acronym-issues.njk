@@ -1,0 +1,18 @@
+{% for issue in data.results.unexplainedAcronyms %}
+    <h3 class="govuk-heading-s">
+        {{issue.title}}
+    </h3>
+    <p class="govuk-body">
+        {{issue.guidance | safe }}
+    </p>
+    <p class="govuk-body">
+        Matches found: {{issue.matchCount}}
+    </p>
+    {% for match in issue.matches %}
+        <div class="govuk-inset-text">
+            {{ match.beforeMatch }}<strong>{{ match.acronym }}</strong>{{ match.afterMatch }}
+        </div>
+
+    {% endfor %}
+
+{% endfor %}

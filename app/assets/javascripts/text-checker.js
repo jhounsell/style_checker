@@ -1,7 +1,9 @@
 const checkTerminology = require('../javascripts/terminology-checker')
 
 function checkTextRules(userText) {
-  let HoStyleGuideResults = '';
+  const unexplainedAcronyms = [];
+  const hoStyleIssues = [];
+  const govukStyleIssues = [];
   let styleIssueCount = 0;
   // Split the text into sentences
 function splitSentences(text, locale = 'en-GB') {
@@ -33,7 +35,7 @@ if (!sentences || sentences.length === 0) {
 }
 
 // Concatenate sentences into a single string
-const concatenatedText = sentences.join('');
+const concatenatedText = sentences.join('\n');
 
   //Regex rule set
   const regexPatterns = [
@@ -172,18 +174,32 @@ const concatenatedText = sentences.join('');
 
 // Collect matches for each pattern
 const matchesBypattern = regexPatterns.map(pattern => {
-  const matches = [];
-  sentences.forEach(sentence => {
-    if (pattern.regex.test(sentence)) {
-      const highlightedSentence = sentence.replace(
-        pattern.regex,
-        '<strong>$&</strong>'
-      );
-      matches.push(highlightedSentence.trim());
-    }
-  });
-  return { pattern, matches };
+    const matches = [];
+ 
+    sentences.forEach(sentence => {
+ 
+        const flags = pattern.regex.flags.includes('g')
+            ? pattern.regex.flags
+            : pattern.regex.flags + 'g';
+ 
+        const regex = new RegExp(pattern.regex.source, flags);
+ 
+        for (const match of sentence.matchAll(regex)) {
+ 
+            const foundText = match[0];
+            const position = match.index;
+ 
+            matches.push({
+                beforeMatch: sentence.slice(0, position),
+                matchedText: foundText,
+                afterMatch: sentence.slice(position + foundText.length)
+            });
+        }
+    });
+ 
+    return { pattern, matches };
 });
+ 
 
 
 
@@ -408,6 +424,7 @@ const matchesBypattern = regexPatterns.map(pattern => {
     'KCB',
     'KBE',
     'CBE',
+    'COVID'
   ]);
   
   // match acronym-like patterns
@@ -446,7 +463,9 @@ sentences.forEach(sentence => {
     ) {
       unexplained.push({
         acronym,
-        sentence
+        sentence,
+        beforeMatch: sentence.slice(0, match.index),
+        afterMatch: sentence.slice(match.index + acronym.length)
        });
     }
   }
@@ -455,46 +474,62 @@ sentences.forEach(sentence => {
 
 if (unexplained.length > 0 ) {
   styleIssueCount++;
-  HoStyleGuideResults += `<h2 class="govuk-heading-s">Unexplained acronyms</h2>`;
-  HoStyleGuideResults += `<p class="govuk-body">You have used acronyms without explaining them the first time you use them.</p>`;
-  HoStyleGuideResults += `<p class="govuk-body">Matches found: ${unexplained.length} unexplained acronym${unexplained.length > 1 ? 's' : ''}</p>`;
-  unexplained.forEach(item => {
-    const regex = new RegExp(`\\b${item.acronym}\\b`, 'g');
-    const highlighted = item.sentence.replace(regex, '<strong>$&</strong>');
-      HoStyleGuideResults += `<div class="govuk-inset-text">${highlighted.trim()}</div>`;
+  unexplainedAcronyms.push({
+    source: 'general',
+    ruleId: 'unexplained-acronyms',
+    title: 'Unexplained acronyms',
+    guidance: 'You have used acronyms without explaining them the first time you use them.',
+    matches: unexplained,
+    matchCount: unexplained.length
   });
-  
-    HoStyleGuideResults += `<hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">`;
 }
 
-  // Format HoStyleGuideResults
   matchesBypattern.forEach(({ pattern, matches }) => {
     if (matches.length > 0) {
       styleIssueCount++;
-      HoStyleGuideResults += `<h2 class="govuk-heading-s">${pattern.title}</h2>`;
-      HoStyleGuideResults += `<p class="govuk-body">${pattern.message}</p>`;
-      HoStyleGuideResults += `<p class="govuk-body">Matches found: ${matches.length}</p>`;
-      matches.forEach (match => {
-        HoStyleGuideResults += `<div class="govuk-inset-text">${match}</div>`;
-      });
-      HoStyleGuideResults += `<hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">`;
+      hoStyleIssues.push({
+        source: 'ho-style',
+        title: pattern.title,
+        guidance: pattern.message,
+        matches: matches,
+        matchCount: matches.length
+      })
     }
   });
 
+// GOVUK and terminology consistency check
+  const terminologyFindings = checkTerminology(userText);
 
-// Term consistency check
-  const terminologyFindings = checkTerminology(concatenatedText);
-  if (terminologyFindings.length > 0) {
-    terminologyFindings.forEach(finding => {
-      styleIssueCount++;
-      HoStyleGuideResults += `<h2 class="govuk-heading-s">${finding.title}</h2>`;
-      HoStyleGuideResults += `<p class="govuk-body">${finding.message || finding.guidance }</p>`;
-      HoStyleGuideResults += `<div class="govuk-inset-text"> ${finding.sentence || ''}</div>`;
-      HoStyleGuideResults += `<hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">`
-    })
-    
+  const groupedFindings = Object.groupBy(
+    terminologyFindings,
+    finding => finding.ruleId || finding.title
+  );
 
-  };
+  for (const [ruleId, matches] of Object.entries(groupedFindings)) {
+    const firstFinding = matches[0];
+    styleIssueCount++;
+    const issue = {
+      source: firstFinding.source,
+      ruleId: firstFinding.ruleId || ruleId,
+      title: firstFinding.title,
+      guidance: firstFinding.guidance || firstFinding.message,
+      matches: matches
+      .filter(finding => finding.matchedText)
+      .map(finding => ({
+        beforeMatch: finding.beforeMatch,
+        matchedText: finding.matchedText,
+        afterMatch: finding.afterMatch
+      })),
+      matchCount: matches.filter(finding => finding.matchedText).length
+    };
+    if (issue.source === 'govuk') {
+      govukStyleIssues.push(issue);
+    }
+    else if (issue.source === 'ho-style') {
+      hoStyleIssues.push(issue);
+    }
+    }
+
 
 //Readability patterns
 const wordSegmenter = new Intl.Segmenter("en-GB", { granularity: "word" });
@@ -535,7 +570,7 @@ function getReadabilityMetrics(text) {
     ageRange: readingAge[automatedReadabilityIndex] ?? "22+"
   };
 }
-function calculateOverLongSentences (text) {
+function calculateOverLongSentences(text) {
   const sentences = [...sentenceSegmenter.segment(text)].filter(segment => segment.segment.trim());
   const over15Words = [];
   const over25Words = [];
@@ -607,18 +642,22 @@ const overLongParagraphs = calculateOverLongParagraphs(userText);
 
 const readabilityMetrics = getReadabilityMetrics(userText);
 
-const hasStyleIssues = HoStyleGuideResults.length > 0;
+const hasStyleIssues = unexplainedAcronyms.length > 0 || hoStyleIssues.length > 0 || govukStyleIssues.length > 0;
+
 
 return { 
   styleIssueCount,
   hasStyleIssues,
-  HoStyleGuideResults,
+  unexplainedAcronyms,
+  hoStyleIssues,
+  govukStyleIssues,
   readabilityMetrics,
   overLongSentences,
   overLongParagraphs
   };
-}
 
+
+};
 
 
 module.exports = checkTextRules;

@@ -17,16 +17,46 @@
           <div class="govuk-accordion__section-header">
             <h2 class="govuk-accordion__section-heading govuk-heading-m">
               <span class="govuk-accordion__section-button" id="style-results-button">
-                Style issues
+                GOV.UK style issues
               </span>
             </h2>
             <div class="govuk-accordion__section-summary govuk-body" id="accordion-with-summary-sections-summary-1">
-              {{ results.styleIssueCount }} total
+              {{ data.results.govukStyleIssues | length }} total
             </div>
           </div>
           <div id="style-results-content" class="govuk-accordion__section-content">
-          {{ results.HoStyleGuideResults | safe }}
+          {% include "includes/govuk-issues.njk" %}
+          </div>          
+        </div>
+        <div class="govuk-accordion__section">
+          <div class="govuk-accordion__section-header">
+            <h2 class="govuk-accordion__section-heading govuk-heading-m">
+              <span class="govuk-accordion__section-button" id="style-results-button">
+                Home Office style issues
+              </span>
+            </h2>
+            <div class="govuk-accordion__section-summary govuk-body" id="accordion-with-summary-sections-summary-1">
+              {{ data.results.hoStyleIssues | length }} total
+            </div>
           </div>
+          <div id="ho-style-results-content" class="govuk-accordion__section-content">
+          {% include "includes/ho-issues.njk" %}
+          </div>          
+        </div>
+        <div class="govuk-accordion__section">
+          <div class="govuk-accordion__section-header">
+            <h2 class="govuk-accordion__section-heading govuk-heading-m">
+              <span class="govuk-accordion__section-button" id="style-results-button">
+                Other issues
+              </span>
+            </h2>
+            <div class="govuk-accordion__section-summary govuk-body" id="accordion-with-summary-sections-summary-1">
+              
+            </div>
+          </div>
+          <div id="other-issues-content" class="govuk-accordion__section-content">
+          {% include "includes/acronym-issues.njk" %}
+          </div>          
         </div>
       <div id="readability-issues-content">
         {% include "includes/readability-issues.njk" %}
