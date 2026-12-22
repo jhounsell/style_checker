@@ -10,7 +10,7 @@
     </p>
     {% for match in issue.matches %}
         <div class="govuk-inset-text">
-            {{match.beforeMatch}}<strong>{{ match.matchedText }}</strong>{{ match.afterMatch }}
+            {{ match.beforeMatch }}<strong>{{ match.matchedText }}</strong>{{ match.afterMatch }}
         </div>
 
     {% endfor %}
