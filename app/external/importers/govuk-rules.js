@@ -10,6 +10,5 @@ const runtimeRules = activeRules.map( rule => ({
     guidance: rule.details,
     check: rule.check
 }));
-//console.log('Exporting rules: ', runtimeRules)
 module.exports = runtimeRules;
 
